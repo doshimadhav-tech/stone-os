@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StoneOS — New Workflows</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&family=Lato:wght@300;400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f2f0ec;
+            --surface: #fff;
+            --surface2: #f0ece6;
+            --border: #ddd8d0;
+            --border2: #ccc6bc;
+            --text: #17140d;
+            --text2: #58534c;
+            --text3: #9c9690;
+            --gold: #c8902a;
+            --gold-l: #f5e4c0;
+            --gold-bg: #fdf7ee;
+            --green: #155e3b;
+            --green-bg: #f0fdf4;
+            --green-b: #bbf7d0;
+            --red: #991b1b;
+            --red-bg: #fff1f1;
+            --red-b: #fecaca;
+            --blue: #1d4ed8;
+            --blue-bg: #eff6ff;
+            --blue-b: #bfdbfe;
+            --amber: #92400e;
+            --amber-bg: #fffbeb;
+            --purple: #5b21b6;
+            --purple-bg: #f5f3ff;
+            --shadow: 0 1px 4px rgba(0, 0, 0, .07), 0 2px 10px rgba(0, 0, 0, .04);
+            --r: 10px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Lato', sans-serif;
+            font-size: 14px;
+            padding: 24px;
+        }
+
+        .page-header {
+            margin-bottom: 28px;
+        }
+
+        .page-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .page-sub {
+            font-size: 13px;
+            color: var(--text2);
+            line-height: 1.6;
+        }
+
+        /* WORKFLOW CARDS */
+        .wf-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            margin-bottom: 16px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .wf-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 16px 18px;
+            cursor: pointer;
+            user-select: none;
+            transition: background .12s;
+        }
+
+        .wf-header:hover {
+            background: var(--gold-bg);
+        }
+
+        .wf-num {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Syne', sans-serif;
+            font-size: 14px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .wf-info {
+            flex: 1;
+        }
+
+        .wf-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .wf-sub {
+            font-size: 12px;
+            color: var(--text2);
+            line-height: 1.5;
+        }
+
+        .wf-meta {
+            display: flex;
+            gap: 6px;
+            margin-top: 6px;
+            flex-wrap: wrap;
+        }
+
+        .wf-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 9px;
+            padding: 2px 8px;
+            border-radius: 3px;
+            letter-spacing: .05em;
+        }
+
+        .wf-chevron {
+            font-size: 12px;
+            color: var(--text3);
+            transition: transform .2s;
+            margin-top: 6px;
+            flex-shrink: 0;
+        }
+
+        .wf-card.open .wf-chevron {
+            transform: rotate(90deg);
+        }
+
+        .wf-body {
+            display: none;
+            border-top: 1px solid var(--border);
+            padding: 20px 18px;
+        }
+
+        .wf-card.open .wf-body {
+            display: block;
+        }
+
+        /* FLOW STEPS */
+        .flow-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            margin-bottom: 16px;
+        }
+
+        .flow-step {
+            display: flex;
+            gap: 14px;
+            position: relative;
+        }
+
+        .step-track {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 36px;
+            flex-shrink: 0;
+        }
+
+        .step-dot {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .step-line {
+            width: 2px;
+            flex: 1;
+            min-height: 20px;
+            background: var(--border);
+            margin: 3px 0;
+        }
+
+        .flow-step:last-child .step-line {
+            display: none;
+        }
+
+        .step-content {
+            flex: 1;
+            padding-bottom: 20px;
+            padding-top: 6px;
+        }
+
+        .step-label {
+            font-family: 'Syne', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 3px;
+            color: var(--text);
+        }
+
+        .step-detail {
+            font-size: 12px;
+            color: var(--text2);
+            line-height: 1.6;
+            margin-bottom: 6px;
+        }
+
+        .step-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 9px;
+            padding: 2px 8px;
+            border-radius: 3px;
+            letter-spacing: .05em;
+            display: inline-block;
+        }
+
+        /* INFO / ALERT */
+        .info-box {
+            border-left: 3px solid var(--gold);
+            background: var(--gold-bg);
+            border-radius: 0 7px 7px 0;
+            padding: 12px 14px;
+            font-size: 12px;
+            color: var(--text);
+            line-height: 1.6;
+            margin-bottom: 14px;
+        }
+
+        .info-box strong {
+            color: var(--gold);
+        }
+
+        .alert-box {
+            border-left: 3px solid var(--red);
+            background: var(--red-bg);
+            border-radius: 0 7px 7px 0;
+            padding: 12px 14px;
+            font-size: 12px;
+            color: var(--text);
+            line-height: 1.6;
+            margin-bottom: 14px;
+        }
+
+        .alert-box strong {
+            color: var(--red);
+        }
+
+        .success-box {
+            border-left: 3px solid var(--green);
+            background: var(--green-bg);
+            border-radius: 0 7px 7px 0;
+            padding: 12px 14px;
+            font-size: 12px;
+            color: var(--text);
+            line-height: 1.6;
+            margin-bottom: 14px;
+        }
+
+        .success-box strong {
+            color: var(--green);
+        }
+
+        /* META ROW */
+        .meta-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .meta-item {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 10px 12px;
+        }
+
+        .meta-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 8px;
+            letter-spacing: .2em;
+            text-transform: uppercase;
+            color: var(--text3);
+            margin-bottom: 3px;
+        }
+
+        .meta-val {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        /* MASTER FLOW */
+        .master-flow {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .master-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 15px;
+            font-weight: 800;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mf-steps {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            overflow-x: auto;
+            padding-bottom: 8px;
+        }
+
+        .mf-step {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            flex-shrink: 0;
+        }
+
+        .mf-box {
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            text-align: center;
+            border: 1px solid;
+            min-width: 110px;
+        }
+
+        .mf-arrow {
+            font-size: 16px;
+            color: var(--gold);
+            padding: 0 6px;
+            flex-shrink: 0;
+        }
+
+        /* SECTION LABEL */
+        .section-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 9px;
+            letter-spacing: .25em;
+            text-transform: uppercase;
+            color: var(--text3);
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="page-header">
+        <div class="page-title">StoneOS — 4 New Workflows</div>
+        <div class="page-sub">From your session with Balwant · Full automation from prospect discovery to deal closure
+        </div>
+    </div>
+
+    <!-- MASTER FLOW -->
+    <div class="master-flow">
+        <div class="master-title">🔄 The Complete Automated Loop — End to End</div>
+        <div class="mf-steps">
+            <div class="mf-step">
+                <div class="mf-box" style="background:var(--purple-bg);border-color:#ddd6fe;color:var(--purple);">WF3:
+                    Crawler<br>finds prospect</div>
+                <div class="mf-arrow">→</div>
+            </div>
+            <div class="mf-step">
+                <div class="mf-box" style="background:var(--green-bg);border-color:var(--green-b);color:var(--green);">
+                    WF4: AI sends<br>cold email</div>
+                <div class="mf-arrow">→</div>
+            </div>
+            <div class="mf-step">
+                <div class="mf-box" style="background:var(--blue-bg);border-color:var(--blue-b);color:var(--blue);">WF2:
+                    Reply<br>detected</div>
+                <div class="mf-arrow">→</div>
+            </div>
+            <div class="mf-step">
+                <div class="mf-box" style="background:var(--gold-bg);border-color:var(--gold-l);color:var(--gold);">CEO:
+                    "Add<br>to CRM?"</div>
+                <div class="mf-arrow">→</div>
+            </div>
+            <div class="mf-step">
+                <div class="mf-box" style="background:var(--green-bg);border-color:var(--green-b);color:var(--green);">
+                    WF1: Assign<br>to salesperson</div>
+                <div class="mf-arrow">→</div>
+            </div>
+            <div class="mf-step">
+                <div class="mf-box" style="background:var(--red-bg);border-color:var(--red-b);color:var(--red);">12hr
+                    reminders<br>until action</div>
+                <div class="mf-arrow">→</div>
+            </div>
+            <div class="mf-step">
+                <div class="mf-box" style="background:var(--purple-bg);border-color:#ddd6fe;color:var(--purple);">CEO
+                    closes<br>the deal ✅</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- WF 1 -->
+    <div class="wf-card open" id="wf0">
+        <div class="wf-header" onclick="toggle(0)">
+            <div class="wf-num" style="background:var(--blue-bg);color:var(--blue);">1</div>
+            <div class="wf-info">
+                <div class="wf-title">Lead Assignment Auto-Trigger + 12-Hour Reminder Loop</div>
+                <div class="wf-sub">CEO assigns → instant email + WhatsApp fires → CRM logged → reminders every 12hrs
+                    for 3 rounds → then CEO escalation</div>
+                <div class="wf-meta">
+                    <span class="wf-tag" style="background:var(--blue-bg);color:var(--blue);">Build first</span>
+                    <span class="wf-tag" style="background:var(--green-bg);color:var(--green);">3–4 days</span>
+                    <span class="wf-tag" style="background:var(--gold-bg);color:var(--gold);">Email + WhatsApp</span>
+                </div>
+            </div>
+            <div class="wf-chevron">▶</div>
+        </div>
+        <div class="wf-body">
+            <div class="flow-steps">
+                <div class="flow-step">
+                    <div class="step-track">
+                        <div class="step-dot" style="background:var(--blue-bg);">👤</div>
+                        <div class="step-line"></div>
+                    </div>
+                    <div class="step-content">
+                        <div class="step-label">CEO assigns lead in StoneOS</div>
+                        <div class="step-detail">You pick the salesperson from a dropdown. One click. The moment you
+                            confirm — the clock starts and the entire workflow fires automatically.</div>
+                        <span class="step-tag" style="background:var(--blue-bg);color:var(--blue);">Manual trigger by
+                            CEO only</span>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-track">
+                        <div class="step-dot" style="background:var(--green-bg);">⚡</div>
+                        <div class="step-line"></div>
+                    </div>
+                    <div class="step-content">
+                        <div class="step-label">Instant: Assignment email + WhatsApp fires to salesperson</div>
+                        <div class="step-detail"><strong>Email subject:</strong> "New Lead Assigned to You —
+                            ENQ-2025-049 · Granite World USA · $49,140"<br><br><strong>Email body includes:</strong>
+                            Buyer company, country, product interest, estimated value, source
+                            (email/WhatsApp/IndiaMART), CEO notes, and a direct one-click link to the CRM record. Signed
+                            from CEO name.<br><br><strong>WhatsApp:</strong> Short version — "Granite World USA enquiry
+                            assigned to you. Check your email and CRM. Clock is running."</div>
+                        <span class="step-tag" style="background:var(--green-bg);color:var(--green);">Fires within 30
+                            seconds of assignment</span>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-track">
+                        <div class="step-dot" style="background:var(--green-bg);">📋</div>
+                        <div class="step-line"></div>
+                    </div>
+                    <div class="step-content">
+                        <div class="step-label">CRM record auto-created and timestamped</div>
+                        <div class="step-detail">ENQ-ID generated (ENQ-2025-049). Timestamp of assignment recorded.
+                            Assigned-by logged as CEO name. Stage set to "New — Awaiting Salesperson Action". Reminder
+                            clock starts. All logged in activity timeline.</div>
+                        <span class="step-tag" style="background:var(--green-bg);color:var(--green);">Auto-logged — no
+                            manual entry needed</span>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-track">
+                        <div class="step-dot" style="background:var(--amber-bg);">⏰</div>
+                        <div class="step-line"></div>
+                    </div>
+                    <div class="step-content">
+                        <div class="step-label">Reminder #1 fires at 12 hours</div>
+                        <div class="step-detail"><strong>Subject:</strong> "⚠️ Reminder #1 — ENQ-2025-049 Granite World
+                            USA — Action Required"<br><strong>Tone:</strong> Friendly but firm. "You were assigned this
+                            lead 12 hours ago. Please log your update in StoneOS. Reminders will stop the moment you
+                            move the pipeline stage."</div>
+                        <span class="step-tag" style="background:var(--amber-bg);color:var(--amber);">If no pipeline
+                            movement in 12hrs</span>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-track">
+                        <div class="step-dot" style="background:var(--amber-bg);">⏰</div>
+                        <div class="step-line"></div>
+                    </div>
+                    <div class="step-content">
+                        <div class="step-label">Reminder #2 fires at 24 hours</div>
+                        <div class="step-detail"><strong>Subject:</strong> "⚠️ Reminder #2 — ENQ-2025-049 — 24 Hours No
+                            Update"<br><strong>Tone:</strong> More urgent. "This is your second reminder. This lead has
+                            been sitting for 24 hours without any update. One more reminder before this is escalated to
+                            CEO."</div>
+                        <span class="step-tag" style="background:var(--amber-bg);color:var(--amber);">Still no action at
+                            24hrs</span>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-track">
+                        <div class="step-dot" style="background:var(--red-bg);">🚨</div>
+                        <div class="step-line"></div>
+                    </div>
+                    <div class="step-content">
+                        <div class="step-label">Reminder #3 fires at 36 hours — final warning</div>
+                        <div class="step-detail"><strong>Subject:</strong> "🚨 FINAL REMINDER — ENQ-2025-049 —
+                            Escalating to CEO in 1 hour"<br><strong>Tone:</strong> Serious. "This is your third and
+                            final reminder. You have not updated this pipeline in 36 hours. This will be escalated to
+                            CEO immediately if no action is taken."</div>
+                        <span class="step-tag" style="background:var(--red-bg);color:var(--red);">36hrs — final
+                            warning</span>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-track">
+                        <div class="step-dot" style="background:var(--red-bg);">🚨</div>
+                    </div>
+                    <div class="step-content">
+                        <div class="step-label">Escalation to CEO — after 3 reminders with no action</div>
+                        <div class="step-detail">CEO receives: Dashboard alert + Email + WhatsApp.<br><strong>"Rajesh
+                                Jain has not acted on ENQ-2025-049 (Marmo Italia, $58K Indian Green) after 36 hours and
+                                3 reminders. This requires your direct intervention."</strong><br><br>CEO then decides:
+                            reassign to another salesperson, call the salesperson directly, or handle personally.</div>
+                        <span class="step-tag" style="background:var(--red-bg);color:var(--red);">CEO alerted at 36hrs
+                            with no action</span>
+                    </div>
+                </div>
+            </div>
+            <div class="success-box">
+                <strong>🛑 Stop condition — the one rule that governs everything:</strong> The moment the salesperson
+                moves the pipeline stage in StoneOS — logs a call, sends a quote, dispatches a sample, records any
+                update — ALL reminders stop immediately and permanently. No manual intervention needed. The system
+                knows.
+            </div>
+            <div class="meta-row">
+                <div class="meta-item">
+                    <div class="meta-label">Build time</div>
+                    <div class="meta-val">3–4 days</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Reminder schedule</div>
+                    <div class="meta-val">12hr → 24hr → 36hr → CEO</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Channels</div>
+                    <div class="meta-val">Email + WhatsApp</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- WF 2 -->
+    <div class="wf-card" id="wf1">
+        <div class="wf-header" onclick="toggle(1)">
+            <div class="wf-num" style="background:var(--green-bg);color:var(--green);">2</div>
+            <div class="wf-info">
+                <div class="wf-title">Cold Outreach Reply Detection — "Add to CRM?" Smart Prompt</div>
+                <div class="wf-sub">AI monitors Gmail + WhatsApp → detects any reply to outreach → classifies intent →
+                    asks CEO one-tap "Add to CRM?"</div>
+                <div class="wf-meta">
+                    <span class="wf-tag" style="background:var(--green-bg);color:var(--green);">Build second</span>
+                    <span class="wf-tag" style="background:var(--purple-bg);color:var(--purple);">AI powered</span>
+                    <span class="wf-tag" style="background:var(--gold-bg);color:var(--gold);">Gmail + WhatsApp</span>
+                </div>
+            </div>
+            <div class="wf-chevron">▶</div>
+        </div>
+        <div class="wf-body">
+            <div class="flow-steps">
+                <div class="flow-step">
+                    <div class="step-track">
+                        <div class="step-dot" style="background:var(--green-bg);">📤</div>
+                        <div class="step-line"></div>
+                    </div>
+                    <div class="step-content">
+                        <div class="step-label">Cold outreach email sent — tagged with tracking ID</div>
+                        <div class="step-detail">Every cold email sent from StoneOS is tagged internally with a unique
+                            ID linked to that prospect. System knows which email this reply belongs to even if the
+                            prospect replies weeks later.</div>
+                        <span class="step-tag" style="background:var(--green-bg);color:var(--green);">Silent tracking
+                            tag</span>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-track">
+                        <div class="step-dot" style="background:var(--blue-bg);">👁️</div>
+                        <div class="step-line"></div>
+                    </div>
+                    <div class="step-content">
+                        <div class="step-label">Open + click tracking runs silently</div>
+                        <div class="step-detail">System records: email opened (when, how many times), any link clicked,
+                            device type, approximate location. All logged against the prospect record. If opened but not
+                            replied — triggers WhatsApp follow-up on Day 5.</div>
+                        <span class="step-tag" style="background:var(--blue-bg);color:var(--blue);">Gmail API
+                            tracking</span>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-track">
+                        <div class="step-dot" style="background:var(--gold-bg);">📨</div>
+                        <div class="step-line"></div>
+                    </div>
+                    <div class="step-content">
+                        <div class="step-label">Reply detected — Email OR WhatsApp, either channel</div>
+                        <div class="step-detail">System monitors Gmail inbox AND WhatsApp Business simultaneously. When
+                            any reply arrives from a tracked prospect on either channel — it is intercepted and
+                            processed immediately. No manual monitoring needed.</div>
+                        <span class="step-tag" style="background:var(--gold-bg);color:var(--gold);">Both channels
+                            monitored 24/7</span>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-track">
+                        <div class="step-dot" style="background:var(--purple-bg);">🤖</div>
+                        <div class="step-line"></div>
+                    </div>
+                    <div class="step-content">
+                        <div class="step-label">AI reads reply and classifies intent instantly</div>
+                        <div class="step-detail">Claude AI analyses the reply in under 3 seconds and classifies it into
+                            one of five categories:<br><br>🟢 <strong>Interested</strong> — "Yes, please send
+                            pricing"<br>🟡 <strong>Curious</strong> — "Tell me more about your products"<br>⚪
+                            <strong>Neutral</strong> — "Who are you?" or no clear signal<br>🔴 <strong>Not
+                                interested</strong> — "Remove me from your list"<br>⏸️ <strong>Out of office</strong> —
+                            Auto-reply detected</div>
+                        <span class="step-tag" style="background:var(--purple-bg);color:var(--purple);">Claude API —
+                            under 3 seconds</span>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-track">
+                        <div class="step-dot" style="background:var(--gold-bg);">❓</div>
+                        <div class="step-line"></div>
+                    </div>
+                    <div class="step-content">
+                        <div class="step-label">CEO gets smart one-tap prompt</div>
+                        <div class="step-detail">You receive a notification (WhatsApp + app alert) that
+                            says:<br><br><em>"📨 Reply received from <strong>James Thornton, Granite World
+                                    USA</strong><br>Classification: 🟢 INTERESTED<br>Preview: 'We are looking for
+                                Statuario marble...'<br><br>➕ Add to CRM · Assign to: [Srinivasan R ▼] · 🚫
+                                Ignore"</em><br><br>One tap on "Add to CRM" — done.</div>
+                        <span class="step-tag" style="background:var(--gold-bg);color:var(--gold);">One-tap decision for
+                            CEO</span>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-track">
+                        <div class="step-dot" style="background:var(--green-bg);">✅</div>
+                    </div>
+                    <div class="step-content">
+                        <div class="step-label">If Yes — full CRM record created in one tap</div>
+                        <div class="step-detail">Complete enquiry record created automatically. Reply thread attached.
+                            Lead score assigned based on AI classification. Assigned to chosen salesperson. Workflow 1
+                            triggers — assignment email fires to salesperson within 30 seconds. The full pipeline
+                            begins.</div>
+                        <span class="step-tag" style="background:var(--green-bg);color:var(--green);">Full entry created
+                            — zero typing</span>
+                    </div>
+                </div>
+            </div>
+            <div class="info-box">
+                <strong>Your control remains total:</strong> Nothing enters the CRM automatically. You see the AI
+                classification, a preview of the reply, and the suggested salesperson — then YOU tap to approve. No
+                noise, no spam contacts, no false positives in your CRM.
+            </div>
+            <div class="meta-row">
+                <div class="meta-item">
+                    <div class="meta-label">Build time</div>
+                    <div class="meta-val">1–2 weeks</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">AI model</div>
+                    <div class="meta-val">Claude API</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Channels</div>
+                    <div class="meta-val">Gmail + WhatsApp</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- WF 3 -->
+    <div class="wf-card" id="wf2">
+        <div class="wf-header" onclick="toggle(2)">
+            <div class="wf-num" style="background:var(--purple-bg);color:var(--purple);">3</div>
+            <div class="wf-info">
+                <div class="wf-title">Auto Prospect Crawler — Like Snov.io Built for Stone Industry</div>
+                <div class="wf-sub">Define target → crawler finds stone importers worldwide → extracts + verifies emails
+                    → AI enriches → ready for outreach</div>
+                <div class="wf-meta">
+                    <span class="wf-tag" style="background:var(--purple-bg);color:var(--purple);">Build third</span>
+                    <span class="wf-tag" style="background:var(--blue-bg);color:var(--blue);">Web crawler</span>
+                    <span class="wf-tag" style="background:var(--gold-bg);color:var(--gold);">Snov.io API option</span>
+                </div>
+            </div>
+            <div class="wf-chevron">▶</div>
+        </div>
+        <div class="wf-body">
+            <div class="flow-steps">
+                <div class="flow-step">
+                    <div class="step-track">
+                        <div class="step-dot" style="background:var(--purple-bg);">🎯</div>
+                        <div class="step-line"></div>
+                    </div>
+                    <div class="step-content">
+                        <div class="step-label">You define the target profile in StoneOS</div>
+                        <div class="step-detail">Country: USA, Germany, UAE, Saudi Arabia (any).<br>Industry: Stone
+                            distributor, marble importer, granite retailer, countertop fabricator.<br>Company size:
+                            10–500 employees.<br>Job titles: Owner, Purchasing Director, VP Procurement, Stone Buyer,
+                            Import Manager.</div>
+                        <span class="step-tag" style="background:var(--purple-bg);color:var(--purple);">You set the
+                            criteria</span>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-track">
+                        <div class="step-dot" style="background:var(--blue-bg);">🔍</div>
+                        <div class="step-line"></div>
+                    </div>
+                    <div class="step-content">
+                        <div class="step-label">Crawler searches multiple sources simultaneously</div>
+                        <div class="step-detail">Sources crawled in parallel:<br>• Google search: "marble importer
+                            Germany", "granite distributor USA"<br>• Trade directories: Kompass, Thomasnet,
+                            Europages<br>• Trade show attendee lists: Coverings, STONA, BAU, Big 5 Dubai<br>• LinkedIn
+                            company search (within legal API limits)<br>• B2B stone portals: Stone Contact, Natural
+                            Stone Specialist</div>
+                        <span class="step-tag" style="background:var(--blue-bg);color:var(--blue);">Multi-source
+                            parallel search</span>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-track">
+                        <div class="step-dot" style="background:var(--green-bg);">📧</div>
+                        <div class="step-line"></div>
+                    </div>
+                    <div class="step-content">
+                        <div class="step-label">Email extraction from company websites</div>
+                        <div class="step-detail">Crawler visits each company website. Scans Contact page, About page,
+                            Team page, footer. Extracts all emails. Pattern-matches job titles to identify
+                            decision-makers. Also uses email pattern guessing: if website is naturstein.de and person is
+                            Michael Weber — tries m.weber@naturstein.de, michael@naturstein.de etc.</div>
+                        <span class="step-tag" style="background:var(--green-bg);color:var(--green);">Smart extraction +
+                            pattern matching</span>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-track">
+                        <div class="step-dot" style="background:var(--gold-bg);">✔️</div>
+                        <div class="step-line"></div>
+                    </div>
+                    <div class="step-content">
+                        <div class="step-label">Email verification — only valid addresses pass through</div>
+                        <div class="step-detail">Every extracted email runs through 3 verification checks:<br>1. Syntax
+                            check — is this a valid email format?<br>2. MX record check — does this domain accept
+                            emails?<br>3. SMTP ping — does this specific address exist on the server?<br><br>Invalid /
+                            bounced / generic emails (info@, admin@) are filtered out. Only decision-maker emails with
+                            high confidence pass through.</div>
+                        <span class="step-tag" style="background:var(--gold-bg);color:var(--gold);">95%+ deliverability
+                            guaranteed</span>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-track">
+                        <div class="step-dot" style="background:var(--purple-bg);">🤖</div>
+                        <div class="step-line"></div>
+                    </div>
+                    <div class="step-content">
+                        <div class="step-label">AI enriches each prospect with stone-specific intelligence</div>
+                        <div class="step-detail">For every company found, Claude AI researches:<br>• What stone products
+                            they likely import (based on website content and country trends)<br>• Their approximate
+                            annual import volume<br>• Who their likely current suppliers are<br>• What pain points to
+                            address in the outreach<br>• Best subject line angle for first email</div>
+                        <span class="step-tag" style="background:var(--purple-bg);color:var(--purple);">Stone-specific
+                            enrichment</span>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-track">
+                        <div class="step-dot" style="background:var(--green-bg);">📋</div>
+                    </div>
+                    <div class="step-content">
+                        <div class="step-label">Verified prospect list ready — handed to Workflow 4</div>
+                        <div class="step-detail">Clean list of verified prospects with: company name, contact person,
+                            email, job title, country, likely product interest, and AI-suggested outreach angle. Ready
+                            for Workflow 4 to begin the automated email campaign.</div>
+                        <span class="step-tag" style="background:var(--green-bg);color:var(--green);">Clean, verified,
+                            enriched</span>
+                    </div>
+                </div>
+            </div>
+            <div class="info-box">
+                <strong>Smart recommendation:</strong> Snov.io and Apollo.io already have 200M+ verified business
+                contacts and built crawlers for years. The smartest move is to <strong>integrate with their API</strong>
+                (Snov.io costs ~$39/month for 1,000 credits) rather than build our own crawler from scratch. We get
+                better data faster and save 4–6 weeks of development. We then layer our stone-specific AI enrichment on
+                top of their raw contact data. Best of both worlds.
+            </div>
+            <div class="meta-row">
+                <div class="meta-item">
+                    <div class="meta-label">Build approach</div>
+                    <div class="meta-val">Snov.io API + our AI</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Build time</div>
+                    <div class="meta-val">1–2 weeks</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Cost</div>
+                    <div class="meta-val">~$39/mo Snov.io</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- WF 4 -->
+    <div class="wf-card" id="wf3">
+        <div class="wf-header" onclick="toggle(3)">
+            <div class="wf-num" style="background:var(--gold-bg);color:var(--gold);">4</div>
+            <div class="wf-info">
+                <div class="wf-title">Full Sales + Marketing Automation Engine — The Complete Loop</div>
+                <div class="wf-sub">Prospect found → AI personalised drip campaign → reply detected → CEO one-tap →
+                    salesperson assigned → pipeline starts</div>
+                <div class="wf-meta">
+                    <span class="wf-tag" style="background:var(--gold-bg);color:var(--gold);">Build last — needs
+                        WF1+2+3</span>
+                    <span class="wf-tag" style="background:var(--green-bg);color:var(--green);">End-to-end
+                        automation</span>
+                    <span class="wf-tag" style="background:var(--purple-bg);color:var(--purple);">Zero gaps</span>
+                </div>
+            </div>
+            <div class="wf-chevron">▶</div>
+        </div>
+        <div class="wf-body">
+            <div class="flow-steps">
+                <div class="flow-step">
+                    <div class="step-track">
+                        <div class="step-dot" style="background:var(--purple-bg);">🔍</div>
+                        <div class="step-line"></div>
+                    </div>
+                    <div class="step-content">
+                        <div class="step-label">WF3 delivers verified prospect</div>
+                        <div class="step-detail">Example: NaturStein GmbH, Munich, Germany. Contact: Michael Weber,
+                            Purchasing Director. michael.weber@naturstein.de. Likely needs: Kotah Blue limestone,
+                            Rajasthani sandstone for architectural projects.</div>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-track">
+                        <div class="step-dot" style="background:var(--green-bg);">📧</div>
+                        <div class="step-line"></div>
+                    </div>
+                    <div class="step-content">
+                        <div class="step-label">Email 1 — AI personalised, sent Day 1</div>
+                        <div class="step-detail"><strong>Subject:</strong> "Indian limestone for German architectural
+                            projects — Madhav Marbles"<br><strong>Body:</strong> "Dear Michael, we supply Kotah Blue
+                            limestone and Rajasthani Pink granite — materials increasingly specified by German
+                            architects for facade and flooring applications. We export directly from Udaipur, India with
+                            full export documentation. May I send our current specifications and pricing?" Signed:
+                            Madhav Marbles & Granites Ltd.</div>
+                        <span class="step-tag" style="background:var(--green-bg);color:var(--green);">AI-personalised
+                            per company</span>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-track">
+                        <div class="step-dot" style="background:var(--blue-bg);">👁️</div>
+                        <div class="step-line"></div>
+                    </div>
+                    <div class="step-content">
+                        <div class="step-label">Email opened Day 2 — behaviour tracked</div>
+                        <div class="step-detail">Michael opened the email twice on Day 2. No reply yet. System notes:
+                            "Opened — no reply". This triggers the WhatsApp follow-up to be queued for Day 5
+                            automatically. Email 2 (follow-up email) queued for Day 4.</div>
+                        <span class="step-tag" style="background:var(--blue-bg);color:var(--blue);">Behaviour-triggered
+                            next step</span>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-track">
+                        <div class="step-dot" style="background:var(--gold-bg);">📨</div>
+                        <div class="step-line"></div>
+                    </div>
+                    <div class="step-content">
+                        <div class="step-label">Michael replies on Day 3 — WF2 detects it</div>
+                        <div class="step-detail">"Hello, yes we are interested in Indian limestone for a hotel facade
+                            project. Can you send specifications and FOB pricing for Kotah Blue in 60×60cm polished?" AI
+                            classifies: 🟢 INTERESTED — HIGH PRIORITY. Email + WhatsApp drip paused automatically.</div>
+                        <span class="step-tag" style="background:var(--gold-bg);color:var(--gold);">WF2 intercepts
+                            reply</span>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-track">
+                        <div class="step-dot" style="background:var(--gold-bg);">❓</div>
+                        <div class="step-line"></div>
+                    </div>
+                    <div class="step-content">
+                        <div class="step-label">CEO gets one-tap prompt</div>
+                        <div class="step-detail">"NaturStein GmbH replied — 🟢 INTERESTED. Preview: 'We are interested
+                            in Kotah Blue for a hotel project...' → Add to CRM and assign to Nikola (Germany)?" CEO taps
+                            Yes. Done in 10 seconds.</div>
+                        <span class="step-tag" style="background:var(--gold-bg);color:var(--gold);">10-second CEO
+                            decision</span>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-track">
+                        <div class="step-dot" style="background:var(--blue-bg);">📋</div>
+                        <div class="step-line"></div>
+                    </div>
+                    <div class="step-content">
+                        <div class="step-label">CRM record created — WF1 triggers instantly</div>
+                        <div class="step-detail">ENQ-2025-052 created. Full reply thread attached. Nikola gets
+                            assignment email + WhatsApp within 30 seconds. "New lead assigned: NaturStein GmbH, Germany
+                            — Kotah Blue limestone, hotel project. CEO note: High priority. Clock is running." 12-hour
+                            reminder loop begins.</div>
+                        <span class="step-tag" style="background:var(--blue-bg);color:var(--blue);">Zero gap between
+                            marketing and sales</span>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-track">
+                        <div class="step-dot" style="background:var(--green-bg);">✅</div>
+                    </div>
+                    <div class="step-content">
+                        <div class="step-label">Pipeline runs — CEO closes</div>
+                        <div class="step-detail">Nikola quotes. Buyer negotiates. Revised quote sent. Buyer confirms.
+                            Nikola marks "Ready for CEO". CEO gets alert. Reviews. Closes as Won. $74,000 Kotah Blue
+                            limestone order — from a completely cold prospect to closed deal with minimal manual work.
+                        </div>
+                        <span class="step-tag" style="background:var(--green-bg);color:var(--green);">Marketing → Sales
+                            → CEO → Closed ✅</span>
+                    </div>
+                </div>
+            </div>
+            <div class="success-box">
+                <strong>The full loop in one sentence:</strong> Crawler finds prospect → AI sends cold email → opens
+                tracked → reply detected → CEO taps "Add to CRM" → salesperson gets instant notification → 12hr
+                reminders fire until they act → quote sent → buyer responds → CEO closes. <strong>Marketing and sales
+                    fully connected. Zero gaps. Zero manual hand-offs.</strong>
+            </div>
+            <div class="meta-row">
+                <div class="meta-item">
+                    <div class="meta-label">Depends on</div>
+                    <div class="meta-val">WF1 + WF2 + WF3</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Total build time</div>
+                    <div class="meta-val">~4–5 weeks all 4</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Build order</div>
+                    <div class="meta-val">WF1 → WF2 → WF3 → WF4</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggle(i) {
+            const card = document.getElementById('wf' + i);
+            const was = card.classList.contains('open');
+            document.querySelectorAll('.wf-card').forEach(c => c.classList.remove('open'));
+            if (!was) card.classList.add('open');
+        }
+    </script>
+</body>
+
+</html>
